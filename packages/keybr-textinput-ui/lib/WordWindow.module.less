@@ -1,0 +1,32 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 0.5em;
+  overflow: hidden;
+  font-kerning: none;
+  font-variant: none;
+  line-height: 1.2;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.word {
+  /* All words are laid out at the size of the current word. */
+  font-size: 1.25em;
+  transform-origin: center;
+}
+
+.prev {
+  grid-column: 1;
+  justify-self: end;
+}
+
+.current {
+  grid-column: 2;
+}
+
+.next {
+  grid-column: 3;
+  justify-self: start;
+}
