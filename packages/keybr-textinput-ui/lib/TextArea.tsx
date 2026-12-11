@@ -25,6 +25,7 @@ import {
 import { FormattedMessage } from "react-intl";
 import * as styles from "./TextArea.module.less";
 import { TextLines, type TextLineSize } from "./TextLines.tsx";
+import { WordWindow } from "./WordWindow.tsx";
 
 export function TextArea({
   settings,
@@ -105,15 +106,27 @@ export function TextArea({
         onKeyUp={onKeyUp}
         onInput={onInput}
       />
-      <TextLines
-        settings={settings}
-        lines={lines}
-        wrap={wrap}
-        size={size}
-        lineTemplate={lineTemplate}
-        cursor={!demo && focus}
-        focus={demo || focus}
-      />
+      {settings.wordWindow &&
+      lineTemplate == null &&
+      lines.lines.length === 1 ? (
+        <WordWindow
+          settings={settings}
+          lines={lines}
+          size={size}
+          cursor={!demo && focus}
+          focus={demo || focus}
+        />
+      ) : (
+        <TextLines
+          settings={settings}
+          lines={lines}
+          wrap={wrap}
+          size={size}
+          lineTemplate={lineTemplate}
+          cursor={!demo && focus}
+          focus={demo || focus}
+        />
+      )}
       {!demo && focus && ModifierState.capsLock && (
         <div className={styles.messageArea}>
           <div className={styles.messageText}>

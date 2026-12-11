@@ -1,5 +1,5 @@
 import { test } from "node:test";
-import { textDisplaySettings, toLine } from "@keybr/textinput";
+import { Attr, textDisplaySettings, toLine } from "@keybr/textinput";
 import { render } from "@testing-library/react";
 import { IntlProvider } from "react-intl";
 import { equal } from "rich-assert";
@@ -68,6 +68,29 @@ test("render text with line template", () => {
   );
 
   equal(r.container.textContent, "[abc][xyz]");
+
+  r.unmount();
+});
+
+test("render word window", () => {
+  const base = toLine("ab cd ef gh");
+  const line = {
+    ...base,
+    chars: base.chars.map((char, index) =>
+      index === 3 ? { ...char, attrs: Attr.Cursor } : char,
+    ),
+  };
+  const r = render(
+    <IntlProvider locale="en">
+      <TextArea
+        settings={{ ...textDisplaySettings, wordWindow: true }}
+        lines={{ text: "ab cd ef gh", lines: [line] }}
+        demo={true}
+      />
+    </IntlProvider>,
+  );
+
+  equal(r.container.textContent?.replace(/[^a-z]/g, ""), "abcdef");
 
   r.unmount();
 });

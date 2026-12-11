@@ -3,6 +3,7 @@ import {
   booleanProp,
   enumProp,
   itemProp,
+  numberProp,
   type Settings,
 } from "@keybr/settings";
 import { Font } from "./font.ts";
@@ -55,6 +56,16 @@ export type TextDisplaySettings = {
   readonly caretShapeStyle: CaretShapeStyle;
   readonly caretMovementStyle: CaretMovementStyle;
   readonly whitespaceStyle: WhitespaceStyle;
+  /**
+   * If enabled then only the previous, the current and the next words
+   * are displayed.
+   */
+  readonly wordWindow: boolean;
+  /**
+   * Duration of the word window movement animation, in milliseconds.
+   * Zero disables the animation.
+   */
+  readonly wordWindowDuration: number;
   readonly language: Language;
 };
 
@@ -81,6 +92,8 @@ export const textDisplaySettings = {
   caretShapeStyle: CaretShapeStyle.Underline,
   caretMovementStyle: CaretMovementStyle.Smooth,
   whitespaceStyle: WhitespaceStyle.Bullet,
+  wordWindow: false,
+  wordWindowDuration: 150,
   language: Language.EN,
 } as const satisfies TextDisplaySettings;
 
@@ -101,12 +114,19 @@ export const textDisplayProps = {
     WhitespaceStyle,
     WhitespaceStyle.Bullet,
   ),
+  wordWindow: booleanProp("textDisplay.wordWindow", false),
+  wordWindowDuration: numberProp("textDisplay.wordWindowDuration", 150, {
+    min: 0,
+    max: 500,
+  }),
 } as const;
 
 export function toTextDisplaySettings(settings: Settings): TextDisplaySettings {
   const caretShapeStyle = settings.get(textDisplayProps.caretShapeStyle);
   const caretMovementStyle = settings.get(textDisplayProps.caretMovementStyle);
   const whitespaceStyle = settings.get(textDisplayProps.whitespaceStyle);
+  const wordWindow = settings.get(textDisplayProps.wordWindow);
+  const wordWindowDuration = settings.get(textDisplayProps.wordWindowDuration);
   const { language } = KeyboardOptions.from(settings);
   const fonts = Font.select(language);
   const font = Font.find(fonts, settings.get(textDisplayProps.font));
@@ -115,6 +135,8 @@ export function toTextDisplaySettings(settings: Settings): TextDisplaySettings {
     caretShapeStyle,
     caretMovementStyle,
     whitespaceStyle,
+    wordWindow,
+    wordWindowDuration,
     language,
   };
 }
