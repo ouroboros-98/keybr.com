@@ -66,8 +66,10 @@ export class Cursor extends Component<{
     style.fontKerning = from.fontKerning;
     style.lineHeight = from.lineHeight;
 
-    const x = char.offsetLeft;
-    const y = char.parentElement!.offsetTop;
+    // Transformed ancestors become offset parents, so sum the offsets up to the container.
+    const container = this.#containerRef.current!;
+    const x = offsetWithin(char, container, "offsetLeft");
+    const y = offsetWithin(char.parentElement!, container, "offsetTop");
     const w = char.offsetWidth;
     const h = char.parentElement!.offsetHeight;
 
@@ -214,4 +216,18 @@ const cursorStyle = {
 
 function wpmToDuration(wpm: number): number {
   return Math.round(1000 / ((wpm * 5) / 60));
+}
+
+function offsetWithin(
+  element: HTMLElement,
+  container: HTMLElement,
+  property: "offsetLeft" | "offsetTop",
+): number {
+  let sum = 0;
+  let current: HTMLElement | null = element;
+  while (current != null && current !== container) {
+    sum += current[property];
+    current = current.offsetParent as HTMLElement | null;
+  }
+  return sum;
 }
