@@ -69,6 +69,8 @@ export function TypingSettings() {
         <WhitespaceProp />
         <CursorShapeProp />
         <CursorMovementProp />
+        <WordWindowProp />
+        <WordWindowDurationProp />
         <SoundsProp />
         <SoundsThemeProp />
       </FieldSet>
@@ -435,6 +437,77 @@ function CursorMovementProp() {
             );
           }}
         />
+      </Field>
+    </FieldList>
+  );
+}
+
+function WordWindowProp() {
+  const { formatMessage } = useIntl();
+  const { settings, updateSettings } = useSettings();
+  return (
+    <>
+      <FieldList>
+        <Field>
+          <CheckBox
+            label={formatMessage({
+              id: "t_Show_only_three_words",
+              defaultMessage: "Show only three words at a time",
+            })}
+            checked={settings.get(textDisplayProps.wordWindow)}
+            onChange={(value) => {
+              updateSettings(settings.set(textDisplayProps.wordWindow, value));
+            }}
+          />
+        </Field>
+      </FieldList>
+      <Explainer>
+        <Description>
+          <FormattedMessage
+            id="settings.wordWindow.description"
+            defaultMessage="If enabled, only the previous, the current and the next words are displayed. The current word is shown larger in the middle."
+          />
+        </Description>
+      </Explainer>
+    </>
+  );
+}
+
+function WordWindowDurationProp() {
+  const { settings, updateSettings } = useSettings();
+  const duration = settings.get(textDisplayProps.wordWindowDuration);
+  return (
+    <FieldList>
+      <Field size={10}>
+        <FormattedMessage
+          id="t_Word_movement_duration:"
+          defaultMessage="Word movement duration:"
+        />
+      </Field>
+      <Field>
+        <Range
+          min={0}
+          max={500}
+          step={10}
+          value={duration}
+          disabled={!settings.get(textDisplayProps.wordWindow)}
+          onChange={(value) => {
+            updateSettings(
+              settings.set(textDisplayProps.wordWindowDuration, value),
+            );
+          }}
+        />
+      </Field>
+      <Field>
+        {duration > 0 ? (
+          <FormattedMessage
+            id="t_word_movement_ms"
+            defaultMessage="{duration} ms"
+            values={{ duration }}
+          />
+        ) : (
+          <FormattedMessage id="t_word_movement_off" defaultMessage="Off" />
+        )}
       </Field>
     </FieldList>
   );
