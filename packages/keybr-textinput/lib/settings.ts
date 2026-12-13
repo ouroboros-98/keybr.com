@@ -66,6 +66,10 @@ export type TextDisplaySettings = {
    * Zero disables the animation.
    */
   readonly wordWindowDuration: number;
+  /**
+   * If enabled then a live WPM speedometer is shown under the typing cursor.
+   */
+  readonly speedometer: boolean;
   readonly language: Language;
 };
 
@@ -94,6 +98,7 @@ export const textDisplaySettings = {
   whitespaceStyle: WhitespaceStyle.Bullet,
   wordWindow: false,
   wordWindowDuration: 150,
+  speedometer: false,
   language: Language.EN,
 } as const satisfies TextDisplaySettings;
 
@@ -119,6 +124,7 @@ export const textDisplayProps = {
     min: 0,
     max: 500,
   }),
+  speedometer: booleanProp("textDisplay.speedometer", false),
 } as const;
 
 export function toTextDisplaySettings(settings: Settings): TextDisplaySettings {
@@ -127,6 +133,7 @@ export function toTextDisplaySettings(settings: Settings): TextDisplaySettings {
   const whitespaceStyle = settings.get(textDisplayProps.whitespaceStyle);
   const wordWindow = settings.get(textDisplayProps.wordWindow);
   const wordWindowDuration = settings.get(textDisplayProps.wordWindowDuration);
+  const speedometer = settings.get(textDisplayProps.speedometer);
   const { language } = KeyboardOptions.from(settings);
   const fonts = Font.select(language);
   const font = Font.find(fonts, settings.get(textDisplayProps.font));
@@ -137,6 +144,7 @@ export function toTextDisplaySettings(settings: Settings): TextDisplaySettings {
     whitespaceStyle,
     wordWindow,
     wordWindowDuration,
+    speedometer,
     language,
   };
 }

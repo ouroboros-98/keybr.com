@@ -23,6 +23,7 @@ import {
   useState,
 } from "react";
 import { FormattedMessage } from "react-intl";
+import { type SpeedometerData } from "./Speedometer.tsx";
 import * as styles from "./TextArea.module.less";
 import { TextLines, type TextLineSize } from "./TextLines.tsx";
 import { WordWindow } from "./WordWindow.tsx";
@@ -35,6 +36,7 @@ export function TextArea({
   lineTemplate,
   demo,
   moving,
+  speedometer,
   focusRef,
   onFocus,
   onBlur,
@@ -49,6 +51,7 @@ export function TextArea({
   readonly lineTemplate?: ComponentType<any>;
   readonly demo?: boolean;
   readonly moving?: boolean;
+  readonly speedometer?: SpeedometerData | null;
   readonly focusRef?: RefObject<Focusable | null>;
   readonly onFocus?: () => void;
   readonly onBlur?: () => void;
@@ -115,6 +118,7 @@ export function TextArea({
           size={size}
           cursor={!demo && focus}
           focus={demo || focus}
+          speedometer={!demo ? speedometer : null}
         />
       ) : (
         <TextLines
@@ -125,6 +129,7 @@ export function TextArea({
           lineTemplate={lineTemplate}
           cursor={!demo && focus}
           focus={demo || focus}
+          speedometer={!demo ? speedometer : null}
         />
       )}
       {!demo && focus && ModifierState.capsLock && (

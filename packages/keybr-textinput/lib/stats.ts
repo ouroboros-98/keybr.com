@@ -52,3 +52,24 @@ export function countErrors(steps: readonly Step[]): number {
 export function computeSpeed(length: number, time: number): number {
   return time > 0 ? (length / (time / 1000)) * 60 : 0;
 }
+
+export const LIVE_WPM_MIN_STEPS = 5;
+
+export function computeLiveWpm(
+  steps: readonly Step[],
+  windowSize = 10,
+): number | null {
+  if (steps.length < LIVE_WPM_MIN_STEPS) {
+    return null;
+  }
+  const startIndex = Math.max(0, steps.length - windowSize);
+  const startedAt = steps[startIndex].timeStamp;
+  const endedAt = steps[steps.length - 1].timeStamp;
+  const elapsed = endedAt - startedAt;
+  if (elapsed <= 0) {
+    return null;
+  }
+  const chars = steps.length - 1 - startIndex;
+  // 1 WPM = 5 CPM, so (chars / seconds) * (60 / 5) = (chars / seconds) * 12.
+  return (chars / (elapsed / 1000)) * 12;
+}

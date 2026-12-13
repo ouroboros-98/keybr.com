@@ -111,6 +111,7 @@ export class Presenter extends PureComponent<Props, State> {
                   lines={lines}
                   size="X0"
                   demo={tour}
+                  speedometer={state.speedometer}
                   onFocus={handleFocus}
                   onBlur={handleBlur}
                   onKeyDown={handleKeyDown}
@@ -144,6 +145,7 @@ export class Presenter extends PureComponent<Props, State> {
                   lines={lines}
                   size="X1"
                   demo={tour}
+                  speedometer={state.speedometer}
                   onFocus={handleFocus}
                   onBlur={handleBlur}
                   onKeyDown={handleKeyDown}
@@ -176,6 +178,7 @@ export class Presenter extends PureComponent<Props, State> {
                   lines={lines}
                   size="X2"
                   demo={tour}
+                  speedometer={state.speedometer}
                   onFocus={handleFocus}
                   onBlur={handleBlur}
                   onKeyDown={handleKeyDown}

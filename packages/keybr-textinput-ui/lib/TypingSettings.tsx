@@ -69,6 +69,7 @@ export function TypingSettings() {
         <WhitespaceProp />
         <CursorShapeProp />
         <CursorMovementProp />
+        <SpeedometerProp />
         <WordWindowProp />
         <WordWindowDurationProp />
         <SoundsProp />
@@ -439,6 +440,39 @@ function CursorMovementProp() {
         />
       </Field>
     </FieldList>
+  );
+}
+
+function SpeedometerProp() {
+  const { formatMessage } = useIntl();
+  const { settings, updateSettings } = useSettings();
+  return (
+    <>
+      <FieldList>
+        <Field>
+          <CheckBox
+            label={formatMessage({
+              id: "t_Show_WPM_speedometer",
+              defaultMessage: "Show WPM speedometer under cursor",
+            })}
+            checked={settings.get(textDisplayProps.speedometer)}
+            onChange={(value) => {
+              updateSettings(
+                settings.set(textDisplayProps.speedometer, value),
+              );
+            }}
+          />
+        </Field>
+      </FieldList>
+      <Explainer>
+        <Description>
+          <FormattedMessage
+            id="settings.speedometer.description"
+            defaultMessage="If enabled, a compact WPM speedometer is displayed under the typing cursor as you type, showing your current speed relative to your target speed."
+          />
+        </Description>
+      </Explainer>
+    </>
   );
 }
 

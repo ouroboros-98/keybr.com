@@ -14,6 +14,7 @@ import {
 } from "react";
 import { renderChars } from "./chars.tsx";
 import { Cursor } from "./Cursor.tsx";
+import { type SpeedometerData } from "./Speedometer.tsx";
 import { textItemStyle } from "./styles.ts";
 import * as lineStyles from "./TextLines.module.less";
 import { type TextLineSize } from "./TextLines.tsx";
@@ -38,12 +39,14 @@ export const WordWindow = memo(function WordWindow({
   size = "X0",
   cursor,
   focus,
+  speedometer,
 }: {
   readonly settings: TextDisplaySettings;
   readonly lines: LineList;
   readonly size?: TextLineSize;
   readonly cursor: boolean;
   readonly focus: boolean;
+  readonly speedometer?: SpeedometerData | null;
 }): ReactNode {
   const words = splitWords(lines.lines.flatMap(({ chars }) => chars));
   const current = findCurrentWord(words);
@@ -140,7 +143,13 @@ export const WordWindow = memo(function WordWindow({
       ))}
     </div>
   );
-  return cursor ? <Cursor settings={settings}>{children}</Cursor> : children;
+  return cursor ? (
+    <Cursor settings={settings} speedometer={speedometer}>
+      {children}
+    </Cursor>
+  ) : (
+    children
+  );
 });
 
 function wordStyle(index: number, current: number): CSSProperties {
