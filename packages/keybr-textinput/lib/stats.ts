@@ -57,7 +57,7 @@ export const LIVE_WPM_MIN_STEPS = 5;
 
 export function computeLiveWpm(
   steps: readonly Step[],
-  windowSize = 20,
+  windowSize = 10,
 ): number | null {
   if (steps.length < LIVE_WPM_MIN_STEPS) {
     return null;

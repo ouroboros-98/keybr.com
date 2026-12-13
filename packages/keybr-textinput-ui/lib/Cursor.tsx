@@ -182,13 +182,16 @@ export class Cursor extends Component<{
     const gauge = this.#speedometerRef.current;
     if (gauge != null) {
       const gaugeStyle = gauge.style;
-      const gaugeWidth = w;
+      const gaugeWidth = Math.round(w * 1.5);
       const gaugeHeight = Math.max(
         1,
         Math.round(gaugeWidth * SPEEDOMETER_ASPECT_RATIO),
       );
-      const gaugeLeft = x;
-      const gaugeTop = y + h + (caretShapeStyle === CaretShapeStyle.Box ? 3 : 2);
+      const gaugeGap =
+        Math.max(8, Math.round(h * 0.2)) +
+        (caretShapeStyle === CaretShapeStyle.Box ? 2 : 0);
+      const gaugeLeft = Math.round(x - (gaugeWidth - w) / 2);
+      const gaugeTop = y + h + gaugeGap;
       const fromGaugeLeft = gauge.offsetLeft;
       const fromGaugeTop = gauge.offsetTop;
 
