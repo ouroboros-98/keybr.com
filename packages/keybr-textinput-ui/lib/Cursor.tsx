@@ -10,16 +10,25 @@ import {
   type ReactNode,
 } from "react";
 import { findCursor } from "./chars.tsx";
+import {
+  Speedometer,
+  SPEEDOMETER_ASPECT_RATIO,
+  type SpeedometerData,
+} from "./Speedometer.tsx";
 import { getCursorStyle } from "./styles.ts";
 
 export class Cursor extends Component<{
   readonly settings: TextDisplaySettings;
+  readonly speedometer?: SpeedometerData | null;
   readonly children: ReactNode;
 }> {
   readonly #containerRef = createRef<HTMLDivElement>();
   readonly #cursorRef = createRef<HTMLSpanElement>();
+  readonly #speedometerRef = createRef<HTMLSpanElement>();
   #initial = true;
+  #speedometerVisible = false;
   #animation: Animation | null = null;
+  #speedometerAnimation: Animation | null = null;
 
   override componentDidMount() {
     this.#position();
@@ -32,6 +41,9 @@ export class Cursor extends Component<{
   override componentWillUnmount() {
     if (this.#animation != null) {
       this.#animation.cancel();
+    }
+    if (this.#speedometerAnimation != null) {
+      this.#speedometerAnimation.cancel();
     }
   }
 
@@ -167,6 +179,76 @@ export class Cursor extends Component<{
       }
     }
 
+    const gauge = this.#speedometerRef.current;
+    if (gauge != null) {
+      const gaugeStyle = gauge.style;
+      const gaugeWidth = w;
+      const gaugeHeight = Math.max(
+        1,
+        Math.round(gaugeWidth * SPEEDOMETER_ASPECT_RATIO),
+      );
+      const gaugeLeft = x;
+      const gaugeTop = y + h + (caretShapeStyle === CaretShapeStyle.Box ? 3 : 2);
+      const fromGaugeLeft = gauge.offsetLeft;
+      const fromGaugeTop = gauge.offsetTop;
+
+      gaugeStyle.display = "block";
+      gaugeStyle.width = `${gaugeWidth}px`;
+      gaugeStyle.height = `${gaugeHeight}px`;
+      gaugeStyle.left = `${gaugeLeft}px`;
+      gaugeStyle.top = `${gaugeTop}px`;
+
+      if (
+        !this.#speedometerVisible ||
+        this.#initial ||
+        caretMovementStyle !== CaretMovementStyle.Smooth
+      ) {
+        if (this.#speedometerAnimation != null) {
+          this.#speedometerAnimation.cancel();
+          this.#speedometerAnimation = null;
+        }
+      } else {
+        if (this.#speedometerAnimation != null) {
+          this.#speedometerAnimation.cancel();
+          this.#speedometerAnimation = null;
+        } else if (
+          fromGaugeLeft !== gaugeLeft ||
+          fromGaugeTop !== gaugeTop
+        ) {
+          this.#speedometerAnimation = gauge.animate(
+            [
+              {
+                left: `${fromGaugeLeft}px`,
+                top: `${fromGaugeTop}px`,
+              },
+              {
+                left: `${gaugeLeft}px`,
+                top: `${gaugeTop}px`,
+              },
+            ],
+            {
+              duration: wpmToDuration(120),
+              iterations: 1,
+              easing: "linear",
+            },
+          );
+          const clear = () => {
+            this.#speedometerAnimation = null;
+          };
+          this.#speedometerAnimation.onfinish = clear;
+          this.#speedometerAnimation.oncancel = clear;
+          this.#speedometerAnimation.onremove = clear;
+        }
+      }
+      this.#speedometerVisible = true;
+    } else {
+      if (this.#speedometerAnimation != null) {
+        this.#speedometerAnimation.cancel();
+        this.#speedometerAnimation = null;
+      }
+      this.#speedometerVisible = false;
+    }
+
     this.#initial = false;
   }
 
@@ -181,20 +263,46 @@ export class Cursor extends Component<{
     style.width = "";
     style.height = "";
 
+    const gauge = this.#speedometerRef.current;
+    if (gauge != null) {
+      const gaugeStyle = gauge.style;
+      gaugeStyle.display = "none";
+      gaugeStyle.left = "";
+      gaugeStyle.top = "";
+      gaugeStyle.width = "";
+      gaugeStyle.height = "";
+    }
+    if (this.#speedometerAnimation != null) {
+      this.#speedometerAnimation.cancel();
+      this.#speedometerAnimation = null;
+    }
+
     this.#initial = true;
+    this.#speedometerVisible = false;
   }
 
   override render(): ReactNode {
+    const { settings, speedometer, children } = this.props;
+    const showSpeedometer =
+      settings.speedometer && speedometer != null && speedometer.wpm != null;
     return (
       <div ref={this.#containerRef} style={containerStyle}>
         <span
           ref={this.#cursorRef}
           style={{
             ...cursorStyle,
-            ...getCursorStyle(this.props.settings.caretShapeStyle),
+            ...getCursorStyle(settings.caretShapeStyle),
           }}
         />
-        {this.props.children}
+        {showSpeedometer && (
+          <span ref={this.#speedometerRef} style={speedometerStyle}>
+            <Speedometer
+              wpm={speedometer.wpm!}
+              targetWpm={speedometer.targetWpm}
+            />
+          </span>
+        )}
+        {children}
       </div>
     );
   }
@@ -212,6 +320,16 @@ const cursorStyle = {
   top: 0,
   width: 0,
   height: 0,
+} satisfies CSSProperties;
+
+const speedometerStyle = {
+  display: "none",
+  position: "absolute",
+  left: 0,
+  top: 0,
+  width: 0,
+  height: 0,
+  pointerEvents: "none",
 } satisfies CSSProperties;
 
 function wpmToDuration(wpm: number): number {

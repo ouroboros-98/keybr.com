@@ -15,6 +15,7 @@ import {
 } from "react";
 import { renderChars } from "./chars.tsx";
 import { Cursor } from "./Cursor.tsx";
+import { type SpeedometerData } from "./Speedometer.tsx";
 import { textItemStyle } from "./styles.ts";
 import * as styles from "./TextLines.module.less";
 
@@ -28,6 +29,7 @@ export const TextLines = memo(function TextLines({
   lineTemplate: LineTemplate,
   cursor,
   focus,
+  speedometer,
 }: {
   readonly lines: LineList;
   readonly settings?: TextDisplaySettings;
@@ -36,6 +38,7 @@ export const TextLines = memo(function TextLines({
   readonly lineTemplate?: ComponentType<any>;
   readonly cursor: boolean;
   readonly focus: boolean;
+  readonly speedometer?: SpeedometerData | null;
 }): ReactNode {
   const className = clsx(
     styles.root,
@@ -67,7 +70,13 @@ export const TextLines = memo(function TextLines({
       />
     ),
   );
-  return cursor ? <Cursor settings={settings}>{children}</Cursor> : children;
+  return cursor ? (
+    <Cursor settings={settings} speedometer={speedometer}>
+      {children}
+    </Cursor>
+  ) : (
+    children
+  );
 });
 
 const TextLine = memo(
