@@ -27,10 +27,11 @@ export function getSpeedometerFill(wpm: number, targetWpm: number): string {
   if (delta < 0) {
     return "transparent";
   }
-  if (delta <= 5) {
+  const greenThreshold = targetWpm * 0.05;
+  if (delta <= greenThreshold) {
     return "hsla(135, 65%, 50%, 0.32)";
   }
-  const t = Math.min(1, (delta - 5) / 25);
+  const t = Math.min(1, (delta - greenThreshold) / 25);
   const hue = Math.round(135 - t * 85);
   const saturation = Math.round(65 + t * 20);
   const lightness = Math.round(50 + t * 2);
